@@ -157,3 +157,35 @@ it('announces invalid settings and preserves the saved session duration', async 
   expect(screen.getByRole('status')).toHaveTextContent('Enter whole numbers')
   expect(load().settings.focusMinutes).toBe(25)
 })
+
+it('updates the open task count when tasks change', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+
+  const queue = within(screen.getByRole('region', { name: 'Task queue' }))
+
+  expect(queue.getByText('0 open')).toBeInTheDocument()
+
+  await user.type(queue.getByLabelText('Task title'), 'Task A')
+  await user.click(queue.getByRole('button', { name: 'Add task' }))
+  expect(queue.getByText('1 open')).toBeInTheDocument()
+
+  await user.type(queue.getByLabelText('Task title'), 'Task B')
+  await user.click(queue.getByRole('button', { name: 'Add task' }))
+  expect(queue.getByText('2 open')).toBeInTheDocument()
+
+  await user.click(queue.getByRole('button', { name: 'Complete Task A' }))
+  expect(queue.getByText('1 open')).toBeInTheDocument()
+
+  await user.click(queue.getByRole('button', { name: 'Reopen Task A' }))
+  expect(queue.getByText('2 open')).toBeInTheDocument()
+
+  await user.click(queue.getByRole('button', { name: 'Delete task Task B' }))
+  expect(queue.getByText('1 open')).toBeInTheDocument()
+
+  await user.click(queue.getByRole('button', { name: 'Complete Task A' }))
+  expect(queue.getByText('0 open')).toBeInTheDocument()
+
+  await user.click(queue.getByRole('button', { name: 'Delete task Task A' }))
+  expect(queue.getByText('0 open')).toBeInTheDocument()
+})

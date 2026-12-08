@@ -16,6 +16,7 @@ function minutes(s: StoredData['sessions'][number]) {
 }
 function Tasks({ data, onDataChange }: Props) {
   const [title, setTitle] = useState('')
+  const openTaskCount = (data.tasks ?? []).filter((task) => !task.completed).length
   function add(e: FormEvent) {
     e.preventDefault()
     const value = title.trim()
@@ -33,6 +34,7 @@ function Tasks({ data, onDataChange }: Props) {
       <div className="section-heading">
         <div>
           <h2>Tasks</h2>
+          <p>{openTaskCount} open</p>
         </div>
       </div>
       {!(data.tasks ?? []).length && (
